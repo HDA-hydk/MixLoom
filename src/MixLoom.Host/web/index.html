@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'">
+  <title>MixLoom</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="icon brand-icon" aria-hidden="true"><use href="icons.svg#wave"></use></svg>
+      <span class="brand-name">MixLoom</span>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button class="nav-item is-active" data-page="overview">
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#grid"></use></svg>
+        <span>总览</span>
+      </button>
+      <button class="nav-item" data-page="inputs">
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#mic"></use></svg>
+        <span>输入</span>
+      </button>
+      <button class="nav-item" data-page="outputs">
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#speaker"></use></svg>
+        <span>输出</span>
+      </button>
+      <button class="nav-item" data-page="connections">
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#link"></use></svg>
+        <span>连接</span>
+      </button>
+      <button class="nav-item" data-page="settings">
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#gear"></use></svg>
+        <span>设置</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="counters">
+        <span class="counter" id="count-inputs" data-tip="输入数量">
+          <svg class="icon" aria-hidden="true"><use href="icons.svg#mic"></use></svg><span class="num">0</span>
+        </span>
+        <span class="counter" id="count-outputs" data-tip="输出数量">
+          <svg class="icon" aria-hidden="true"><use href="icons.svg#speaker"></use></svg><span class="num">0</span>
+        </span>
+        <span class="counter" id="count-issues" data-tip="未接入或已禁用的条目">
+          <svg class="icon" aria-hidden="true"><use href="icons.svg#warning"></use></svg><span class="num">0</span>
+        </span>
+      </div>
+      <button class="stop-all" id="btn-stop-all" data-tip="断开全部路由并恢复应用原输出">
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#stop"></use></svg>
+        <span>全部停止并恢复</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1 class="page-title" id="page-title">总览</h1>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btn-refresh" data-tip="重新扫描端点与正在播放的应用">
+          <svg class="icon" aria-hidden="true"><use href="icons.svg#refresh"></use></svg>
+        </button>
+        <button class="icon-btn" id="btn-log" data-tip="查看最近日志">
+          <svg class="icon" aria-hidden="true"><use href="icons.svg#pulse"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="content" id="content"></section>
+
+    <footer class="statusbar">
+      <span class="status-dot" id="status-dot"></span>
+      <span class="status-text" id="status-text">正在连接引擎…</span>
+    </footer>
+  </main>
+</div>
+
+<div class="tooltip" id="tooltip" role="tooltip"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
