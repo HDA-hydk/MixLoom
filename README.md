@@ -25,7 +25,7 @@ Windows 用户态音频路由与混音工具。不安装内核音频驱动，用
 | [`src/MixLoom.Engine`](src/MixLoom.Engine) | 引擎：`AudioGraph`（运行时与环形缓冲）、`AppRouting`（改道与恢复）、`AudioCapture`（进程回环）、`Processing`（EQ / 延迟 / 响度 / 平衡）、`Plugins`、`Config`、`Diagnostics` |
 | [`src/MixLoom.Host`](src/MixLoom.Host) | 宿主：`Hosting/`（窗口、WebView2、托盘、单实例、消息循环）、`Contracts/`（消息协议类型）、`web/`（前端资源） |
 | [`src/MixLoom.Cli`](src/MixLoom.Cli) | 命令行自检工具 |
-| [`docs`](docs) | 设计文档、技术文档、UI 信息架构、接口协议、Bridge 设备协议 |
+| [`docs`](docs) | 设计文档、技术文档、UI 信息架构、接口协议；`06-Bridge设备协议.md` 为已废弃的 CDC 直注方案，仅作存档 |
 
 ## 核心概念
 
@@ -109,10 +109,11 @@ dotnet publish src\MixLoom.Host\MixLoom.Host.csproj -c Release -r win-x64 --self
 
 [MixLoom-Bridge-ESP32](https://github.com/HDA-hydk/MixLoom-Bridge-ESP32) 把「虚拟扬声器 → 虚拟麦克风」做进一个 USB 设备，不装驱动。
 
-- **L1 零适配（当前唯一可用路径）**：桥在 Windows 里就是普通的「扬声器 / 麦克风 (MixLoom Bridge N)」，直接当输出或输入选用即可，端到端约 40~45 ms。
-- **L2 控制口**：通过桥的 CDC 串口上报状态、切换回环 / 直注 / 叠加模式。设备协议已定稿，见 [`docs/06-Bridge设备协议.md`](docs/06-Bridge设备协议.md)，但本实现尚未接入控制面。
+桥只有一种调用方式：**软件独占这个音频设备**。
 
-L1 与 L2 互不依赖：控制口不可用时，桥的音频端点照常可当普通端点使用。
+- 桥在 Windows 里就是普通的「扬声器 / 麦克风 (MixLoom Bridge N)」。把它设成某个输出后，在该输出上勾选「独占」，引擎就以 WASAPI 独占模式渲染（48 kHz / 16 bit / 立体声，缓冲 10 ms）；独占失败（被别的软件占用、驱动不支持该格式）时自动回退共享模式，并在日志里记录回退原因。
+- 时延参考：共享模式约 40~45 ms，独占模式约 17 ms（Windows 侧渲染引擎是主要来源，设备内回环只有 1~3 ms）。
+- **不再支持通过 CDC 串口调用桥**。原先的 CDC 控制口与 PCM 直注方案（HELLO / STATUS 状态上报、回环 / 直注 / 叠加模式切换）因 ESP32-S3 资源不足已整体废弃，软件侧相关代码已删除；[`docs/06-Bridge设备协议.md`](docs/06-Bridge设备协议.md) 仅作历史记录保留，不再实现。
 
 ## 已知限制
 
@@ -120,6 +121,7 @@ L1 与 L2 互不依赖：控制口不可用时，桥的音频端点照常可当�
 - 应用级改道依赖 Windows 未公开的应用音频策略接口，系统大版本更新后可能失效。
 - 端到端延迟由整条链路决定，缓冲区大小不等于实际延迟；外部设备与第三方驱动的延迟不由本项目控制。
 - 本仓库暂无自动化测试工程；验证以命令行自检为主。
+- 不提供桥的 CDC 控制通道：桥的状态（缓冲水位、欠载计数、固件信息）在软件侧不可见，桥只作为普通音频端点使用。
 - 关闭主窗口只是隐藏到托盘，退出请走托盘菜单。
 
 ## 许可证
